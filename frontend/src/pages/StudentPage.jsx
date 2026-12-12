@@ -125,7 +125,7 @@ function StudentPage({ user, showToast }) {
       )}
 
       {activeClass ? (
-        <section className="card classroom-card" aria-label="Inside class session">
+        <section className="card classroom-card">
           <div className="queue-card-header">
             <div>
               <span className="status-pill status-on_time">In Class</span>
@@ -161,9 +161,9 @@ function StudentPage({ user, showToast }) {
         </section>
       ) : null}
 
-      <section className="card" aria-labelledby="student-classes-heading">
+      <section className="card">
         <div className="card-header">
-          <h2 id="student-classes-heading">Posted Classes for {user.className}</h2>
+          <h2>Posted Classes for {user.className}</h2>
           <p className="muted-text">
             Click Attend to join a posted class. If your marked status is incorrect, send a
             correction request with a reason to your teacher.
@@ -234,8 +234,8 @@ function StudentPage({ user, showToast }) {
                         <strong className={`text-${session.student_request_status}`}>
                           {session.student_request_status.toUpperCase()}
                         </strong>{' '}
-                        (Proposed: {session.student_request_proposed}) &mdash; &ldquo;
-                        {session.student_request_reason}&rdquo;
+                        (Proposed: {session.student_request_proposed}) - "
+                        {session.student_request_reason}"
                       </span>
                     </div>
                   )}
@@ -273,7 +273,7 @@ function StudentPage({ user, showToast }) {
                         <span className={`status-pill status-${session.marked_status}`}>
                           {session.marked_status}
                         </span>
-                        <span aria-hidden="true">&rarr;</span>
+                        <span>&rarr;</span>
                         <label htmlFor={`stu-prop-${session.id}`}>Proposed:</label>
                         <select
                           id={`stu-prop-${session.id}`}

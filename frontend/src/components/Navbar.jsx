@@ -30,7 +30,7 @@ function Navbar({ user, onLogout }) {
         </div>
 
         {user && (
-          <nav className="topbar-nav" aria-label="Primary navigation">
+          <nav className="topbar-nav">
             <Link
               to={homePath}
               className={`nav-link ${location.pathname === homePath ? 'active' : ''}`}

@@ -26,14 +26,14 @@ function migrateData(db) {
     const classIdsByKey = {};
     const studentsByClassKey = {};
 
-    // 1. Migrate schools one by one
+    // Schools
     const insertSchool = db.prepare('INSERT INTO schools (name, code) VALUES (?, ?)');
     for (const school of schools) {
       const result = insertSchool.run(school.name, school.code);
       schoolIdsByCode[school.code] = result.lastInsertRowid;
     }
 
-    // 2. Migrate teachers and principals first (so classes can reference teacher_id)
+    // Teachers and principals first so classes can reference teacher_id
     const insertUser = db.prepare(
       `INSERT INTO users (school_id, name, email, password_hash, role, class_id, roll_number)
        VALUES (?, ?, ?, ?, ?, ?, ?)`
@@ -54,7 +54,7 @@ function migrateData(db) {
       userIdsByEmail[user.email] = result.lastInsertRowid;
     }
 
-    // 3. Migrate classes one by one
+    // Classes
     const insertClass = db.prepare(
       'INSERT INTO classes (school_id, name, teacher_id) VALUES (?, ?, ?)'
     );
@@ -67,7 +67,7 @@ function migrateData(db) {
       studentsByClassKey[key] = [];
     }
 
-    // 4. Migrate students one by one (linked to their class_id)
+    // Students linked to their class
     for (const user of users) {
       if (user.role !== 'student') continue;
       const schoolId = schoolIdsByCode[user.schoolCode];
@@ -88,7 +88,7 @@ function migrateData(db) {
       studentsByClassKey[classKey].push(studentId);
     }
 
-    // 5. Migrate submitted attendance entries one by one
+    // Submitted attendance entries
     const insertAttendance = db.prepare(
       `INSERT INTO attendance
        (school_id, class_id, student_name, roll_number, attendance_date, status, submitted)
@@ -114,7 +114,7 @@ function migrateData(db) {
       };
     }
 
-    // 6. Migrate teacher-to-principal correction requests one by one
+    // Teacher correction requests
     const insertRequest = db.prepare(
       `INSERT INTO correction_requests
        (school_id, class_id, attendance_id, requested_by, original_status, proposed_status, reason, status)
@@ -134,7 +134,7 @@ function migrateData(db) {
       );
     }
 
-    // 7. Migrate posted class sessions, initial not_attended rows, and sample student requests
+    // Posted class sessions and initial student status
     const insertSession = db.prepare(
       `INSERT INTO class_sessions (school_id, class_id, teacher_id, title, start_time, end_time)
        VALUES (?, ?, ?, ?, ?, ?)`

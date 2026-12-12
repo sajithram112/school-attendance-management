@@ -222,11 +222,11 @@ function PrincipalPage({ user, showToast }) {
         <div>
           <h1>Principal Portal</h1>
           <p className="muted-text">
-            {user.schoolName} &mdash; Review correction requests and manage teachers and students.
+            {user.schoolName} - Review correction requests and manage teachers and students.
           </p>
         </div>
 
-        <div className="filter-tabs" role="tablist" aria-label="Principal sections">
+        <div className="filter-tabs" role="tablist">
           <button
             type="button"
             role="tab"
@@ -266,12 +266,10 @@ function PrincipalPage({ user, showToast }) {
       {sharedCredential && activeTab !== 'queue' && (
         <div className="alert alert-success" role="status">
           <div>
-            <strong>
-              {sharedCredential.role} Account Created &mdash; Share Manually
-            </strong>
+            <strong>{sharedCredential.role} Account Created (Share Manually)</strong>
             <div>
-              {sharedCredential.name} &middot; Email: <code>{sharedCredential.email}</code> &middot;
-              Password: <code>{sharedCredential.password}</code>
+              {sharedCredential.name} | Email: <code>{sharedCredential.email}</code> | Password:{' '}
+              <code>{sharedCredential.password}</code>
             </div>
           </div>
           <div className="button-row">
@@ -295,7 +293,7 @@ function PrincipalPage({ user, showToast }) {
 
       {activeTab === 'queue' && (
         <>
-          <div className="filter-tabs" role="tablist" aria-label="Filter queue by status">
+          <div className="filter-tabs" role="tablist">
             {['pending', 'approved', 'rejected', 'all'].map((tab) => (
               <button
                 key={tab}
@@ -333,8 +331,8 @@ function PrincipalPage({ user, showToast }) {
               <div>
                 <strong>
                   {outcomeBanner.type === 'approved'
-                    ? 'Decision Confirmed — Approved'
-                    : 'Decision Confirmed — Rejected'}
+                    ? 'Approved'
+                    : 'Rejected'}
                 </strong>
                 <div>{outcomeBanner.message}</div>
               </div>
@@ -380,7 +378,7 @@ function PrincipalPage({ user, showToast }) {
                       <span className={`status-pill status-${item.status}`}>{item.status}</span>
                     </div>
 
-                    <div className="comparison-box" aria-label="Current vs proposed attendance status">
+                    <div className="comparison-box">
                       <div className="comparison-col">
                         <span className="comparison-label">
                           {isPending ? 'Current status' : 'Original status'}
@@ -389,9 +387,7 @@ function PrincipalPage({ user, showToast }) {
                           {item.original_status}
                         </span>
                       </div>
-                      <span className="comparison-arrow" aria-hidden="true">
-                        &rarr;
-                      </span>
+                      <span className="comparison-arrow">&rarr;</span>
                       <div className="comparison-col">
                         <span className="comparison-label">Proposed status</span>
                         <span className={`status-pill status-${item.proposed_status}`}>
@@ -433,7 +429,7 @@ function PrincipalPage({ user, showToast }) {
                           </span>
                         </div>
 
-                        <div className="decision-divider" aria-hidden="true" />
+                        <div className="decision-divider" />
 
                         <div className="decision-zone">
                           <button
@@ -470,9 +466,9 @@ function PrincipalPage({ user, showToast }) {
 
       {activeTab === 'teachers' && (
         <div className="teacher-grid">
-          <section className="card" aria-labelledby="add-teacher-heading">
+          <section className="card">
             <div className="card-header">
-              <h2 id="add-teacher-heading">Add Teacher</h2>
+              <h2>Add Teacher</h2>
               <p className="muted-text">
                 Create a teacher account with a specific email and password to share manually.
               </p>
@@ -533,9 +529,9 @@ function PrincipalPage({ user, showToast }) {
             </form>
           </section>
 
-          <section className="card" aria-labelledby="teacher-list-heading">
+          <section className="card">
             <div className="card-header">
-              <h2 id="teacher-list-heading">School Teachers</h2>
+              <h2>School Teachers</h2>
               <p className="muted-text">Teachers in {user.schoolName}.</p>
             </div>
 
@@ -571,9 +567,9 @@ function PrincipalPage({ user, showToast }) {
 
       {activeTab === 'students' && (
         <div className="teacher-grid">
-          <section className="card" aria-labelledby="add-student-heading">
+          <section className="card">
             <div className="card-header">
-              <h2 id="add-student-heading">Create Student</h2>
+              <h2>Create Student</h2>
               <p className="muted-text">
                 Create a student login with a specific email and password to share manually.
               </p>
@@ -654,9 +650,9 @@ function PrincipalPage({ user, showToast }) {
             </form>
           </section>
 
-          <section className="card" aria-labelledby="student-list-heading">
+          <section className="card">
             <div className="card-header">
-              <h2 id="student-list-heading">School Students</h2>
+              <h2>School Students</h2>
               <p className="muted-text">Students in {user.schoolName}.</p>
             </div>
 

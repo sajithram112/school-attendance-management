@@ -238,12 +238,12 @@ function TeacherPage({ user, showToast }) {
         <div>
           <h1>Teacher Workspace</h1>
           <p className="muted-text">
-            {user.schoolName} &mdash; Post classes, review student attendance timings, and request
+            {user.schoolName} - Post classes, review student attendance timings, and request
             corrections for your assigned standards.
           </p>
         </div>
 
-        <div className="filter-tabs" role="tablist" aria-label="Teacher workspace sections">
+        <div className="filter-tabs" role="tablist">
           <button
             type="button"
             role="tab"
@@ -293,9 +293,9 @@ function TeacherPage({ user, showToast }) {
       {activeTab === 'sessions' ? (
         <>
         <div className="teacher-grid">
-          <section className="card" aria-labelledby="post-class-heading">
+          <section className="card">
             <div className="card-header">
-              <h2 id="post-class-heading">Post a Class</h2>
+              <h2>Post a Class</h2>
               <p className="muted-text">
                 Select standard and class timing. Only students in that standard will see it.
               </p>
@@ -395,10 +395,10 @@ function TeacherPage({ user, showToast }) {
             </div>
           </section>
 
-          <section className="card" aria-labelledby="session-monitor-heading">
+          <section className="card">
             <div className="card-header-row">
               <div>
-                <h2 id="session-monitor-heading">Student Attendance Monitor</h2>
+                <h2>Student Attendance Monitor</h2>
                 <p className="muted-text">
                   {activeSession
                     ? `${activeSession.title} (${activeSession.class_name})`
@@ -492,9 +492,9 @@ function TeacherPage({ user, showToast }) {
           </section>
         </div>
 
-        <section className="card" aria-labelledby="student-corrections-heading">
+        <section className="card">
           <div className="card-header">
-            <h2 id="student-corrections-heading">Student Correction Requests</h2>
+            <h2>Student Correction Requests</h2>
             <p className="muted-text">
               Review requests sent by students in your classes. Approving updates their marked
               status; you can also adjust any status manually in the monitor above.
@@ -531,7 +531,7 @@ function TeacherPage({ user, showToast }) {
                       <span className={`status-pill status-${reqItem.original_status}`}>
                         {reqItem.original_status}
                       </span>
-                      <span aria-hidden="true">&rarr;</span>
+                      <span>&rarr;</span>
                       <span>Proposed:</span>
                       <span className={`status-pill status-${reqItem.proposed_status}`}>
                         {reqItem.proposed_status}
@@ -577,10 +577,10 @@ function TeacherPage({ user, showToast }) {
       ) : (
         <>
           <div className="teacher-grid">
-            <section className="card" aria-labelledby="attendance-list-heading">
+            <section className="card">
               <div className="card-header-row">
                 <div>
-                  <h2 id="attendance-list-heading">Submitted Attendance</h2>
+                  <h2>Submitted Attendance</h2>
                   <p className="muted-text">Only classes assigned to you are shown.</p>
                 </div>
 
@@ -651,9 +651,9 @@ function TeacherPage({ user, showToast }) {
               )}
             </section>
 
-            <section className="card form-panel" aria-labelledby="correction-form-heading">
+            <section className="card form-panel">
               <div className="card-header">
-                <h2 id="correction-form-heading">Correction Request Form</h2>
+                <h2>Correction Request Form</h2>
                 <p className="muted-text">
                   Select a student entry to compare statuses and submit a reason.
                 </p>
@@ -675,16 +675,14 @@ function TeacherPage({ user, showToast }) {
                     </div>
                   </div>
 
-                  <div className="comparison-box" aria-label="Status comparison">
+                  <div className="comparison-box">
                     <div className="comparison-col">
                       <span className="comparison-label">Current status</span>
                       <span className={`status-pill status-${selectedEntry.status}`}>
                         {selectedEntry.status}
                       </span>
                     </div>
-                    <span className="comparison-arrow" aria-hidden="true">
-                      &rarr;
-                    </span>
+                    <span className="comparison-arrow">&rarr;</span>
                     <div className="comparison-col">
                       <label htmlFor="proposed-status" className="comparison-label">
                         Proposed status
@@ -742,9 +740,9 @@ function TeacherPage({ user, showToast }) {
             </section>
           </div>
 
-          <section className="card" aria-labelledby="my-requests-heading">
+          <section className="card">
             <div className="card-header">
-              <h2 id="my-requests-heading">My Correction Requests</h2>
+              <h2>My Correction Requests</h2>
               <p className="muted-text">Track pending requests and principal decisions.</p>
             </div>
 
@@ -776,7 +774,7 @@ function TeacherPage({ user, showToast }) {
                       <span className={`status-pill status-${reqItem.original_status}`}>
                         {reqItem.original_status}
                       </span>
-                      <span aria-hidden="true">&rarr;</span>
+                      <span>&rarr;</span>
                       <span>Proposed:</span>
                       <span className={`status-pill status-${reqItem.proposed_status}`}>
                         {reqItem.proposed_status}
