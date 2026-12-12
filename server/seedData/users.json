@@ -1,0 +1,98 @@
+[
+  {
+    "schoolCode": "OAK",
+    "name": "Dr. Meera Kapoor",
+    "email": "principal.oak@school.test",
+    "password": "password123",
+    "role": "principal"
+  },
+  {
+    "schoolCode": "OAK",
+    "name": "Priya Nair",
+    "email": "teacher1.oak@school.test",
+    "password": "password123",
+    "role": "teacher"
+  },
+  {
+    "schoolCode": "OAK",
+    "name": "Rohan Verma",
+    "email": "teacher2.oak@school.test",
+    "password": "password123",
+    "role": "teacher"
+  },
+  {
+    "schoolCode": "OAK",
+    "name": "Aarav Sharma",
+    "email": "student1.oak@school.test",
+    "password": "password123",
+    "role": "student",
+    "className": "Grade 5 - A",
+    "rollNumber": "5A-01"
+  },
+  {
+    "schoolCode": "OAK",
+    "name": "Diya Menon",
+    "email": "student2.oak@school.test",
+    "password": "password123",
+    "role": "student",
+    "className": "Grade 5 - A",
+    "rollNumber": "5A-02"
+  },
+  {
+    "schoolCode": "OAK",
+    "name": "Kabir Joshi",
+    "email": "student3.oak@school.test",
+    "password": "password123",
+    "role": "student",
+    "className": "Grade 5 - A",
+    "rollNumber": "5A-03"
+  },
+  {
+    "schoolCode": "OAK",
+    "name": "Ananya Gupta",
+    "email": "student4.oak@school.test",
+    "password": "password123",
+    "role": "student",
+    "className": "Grade 6 - A",
+    "rollNumber": "6A-01"
+  },
+  {
+    "schoolCode": "OAK",
+    "name": "Sneha Iyer",
+    "email": "student5.oak@school.test",
+    "password": "password123",
+    "role": "student",
+    "className": "Grade 5 - B",
+    "rollNumber": "5B-01"
+  },
+  {
+    "schoolCode": "MAP",
+    "name": "Mr. David Miller",
+    "email": "principal.map@school.test",
+    "password": "password123",
+    "role": "principal"
+  },
+  {
+    "schoolCode": "MAP",
+    "name": "Sarah Jenkins",
+    "email": "teacher1.map@school.test",
+    "password": "password123",
+    "role": "teacher"
+  },
+  {
+    "schoolCode": "MAP",
+    "name": "Lucas Carter",
+    "email": "teacher2.map@school.test",
+    "password": "password123",
+    "role": "teacher"
+  },
+  {
+    "schoolCode": "MAP",
+    "name": "Emma Watson",
+    "email": "student1.map@school.test",
+    "password": "password123",
+    "role": "student",
+    "className": "Grade 7 - A",
+    "rollNumber": "7A-01"
+  }
+]

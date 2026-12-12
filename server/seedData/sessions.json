@@ -1,0 +1,25 @@
+[
+  {
+    "schoolCode": "OAK",
+    "className": "Grade 5 - A",
+    "teacherEmail": "teacher1.oak@school.test",
+    "title": "Mathematics - Fractions",
+    "startTime": "2026-12-11T09:00:00Z",
+    "endTime": "2026-12-11T09:45:00Z",
+    "studentEvents": [
+      {
+        "studentEmail": "student1.oak@school.test",
+        "status": "attended",
+        "joinedAt": "2026-12-11T09:12:00Z",
+        "leftAt": "2026-12-11T09:30:00Z",
+        "arrivalStatus": "late",
+        "leftEarlyMinutes": 15,
+        "markedStatus": "absent",
+        "correctionRequest": {
+          "proposedStatus": "late",
+          "reason": "Had to visit school nurse for 15 minutes before returning."
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "name": "school-erp-server",
+  "version": "1.0.0",
+  "description": "Attendance correction workflow API for shared school ERP",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "migrate": "node migrate/migrate.js",
+    "migrate:fresh": "node migrate/fresh.js",
+    "migrate:reset": "node migrate/reset.js",
+    "test": "node --test tests/workflow.test.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "schoolCode": "OAK",
+    "name": "Grade 5 - A",
+    "teacherEmail": "teacher1.oak@school.test"
+  },
+  {
+    "schoolCode": "OAK",
+    "name": "Grade 6 - A",
+    "teacherEmail": "teacher1.oak@school.test"
+  },
+  {
+    "schoolCode": "OAK",
+    "name": "Grade 5 - B",
+    "teacherEmail": "teacher2.oak@school.test"
+  },
+  {
+    "schoolCode": "MAP",
+    "name": "Grade 7 - A",
+    "teacherEmail": "teacher1.map@school.test"
+  },
+  {
+    "schoolCode": "MAP",
+    "name": "Grade 7 - B",
+    "teacherEmail": "teacher2.map@school.test"
+  }
+]

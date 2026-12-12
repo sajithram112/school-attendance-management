@@ -1,0 +1,29 @@
+[
+  {
+    "schoolCode": "OAK",
+    "rollNumber": "5A-01",
+    "attendanceDate": "2026-12-10",
+    "requestedByEmail": "teacher1.oak@school.test",
+    "originalStatus": "absent",
+    "proposedStatus": "present",
+    "reason": "Student arrived right after morning roll call with bus delay slip."
+  },
+  {
+    "schoolCode": "OAK",
+    "rollNumber": "5B-01",
+    "attendanceDate": "2026-12-10",
+    "requestedByEmail": "teacher2.oak@school.test",
+    "originalStatus": "absent",
+    "proposedStatus": "excused",
+    "reason": "Parent submitted medical clinic certificate for morning absence."
+  },
+  {
+    "schoolCode": "MAP",
+    "rollNumber": "7A-01",
+    "attendanceDate": "2026-12-10",
+    "requestedByEmail": "teacher1.map@school.test",
+    "originalStatus": "absent",
+    "proposedStatus": "late",
+    "reason": "Marked absent by mistake; student joined class 10 minutes late."
+  }
+]

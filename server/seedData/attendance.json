@@ -1,0 +1,56 @@
+[
+  {
+    "schoolCode": "OAK",
+    "className": "Grade 5 - A",
+    "studentName": "Aarav Sharma",
+    "rollNumber": "5A-01",
+    "attendanceDate": "2026-12-10",
+    "status": "absent",
+    "submitted": 1
+  },
+  {
+    "schoolCode": "OAK",
+    "className": "Grade 5 - A",
+    "studentName": "Diya Menon",
+    "rollNumber": "5A-02",
+    "attendanceDate": "2026-12-10",
+    "status": "late",
+    "submitted": 1
+  },
+  {
+    "schoolCode": "OAK",
+    "className": "Grade 5 - A",
+    "studentName": "Kabir Joshi",
+    "rollNumber": "5A-03",
+    "attendanceDate": "2026-12-10",
+    "status": "present",
+    "submitted": 1
+  },
+  {
+    "schoolCode": "OAK",
+    "className": "Grade 6 - A",
+    "studentName": "Ananya Gupta",
+    "rollNumber": "6A-01",
+    "attendanceDate": "2026-12-10",
+    "status": "absent",
+    "submitted": 1
+  },
+  {
+    "schoolCode": "OAK",
+    "className": "Grade 5 - B",
+    "studentName": "Sneha Iyer",
+    "rollNumber": "5B-01",
+    "attendanceDate": "2026-12-10",
+    "status": "absent",
+    "submitted": 1
+  },
+  {
+    "schoolCode": "MAP",
+    "className": "Grade 7 - A",
+    "studentName": "Emma Watson",
+    "rollNumber": "7A-01",
+    "attendanceDate": "2026-12-10",
+    "status": "absent",
+    "submitted": 1
+  }
+]
