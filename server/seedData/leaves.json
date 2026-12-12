@@ -1,0 +1,26 @@
+[
+  {
+    "schoolCode": "OAK",
+    "userEmail": "student1.oak@school.test",
+    "requestType": "leave",
+    "timing": "pre",
+    "leaveDate": "2026-12-14",
+    "reason": "Family function out of town."
+  },
+  {
+    "schoolCode": "OAK",
+    "userEmail": "teacher1.oak@school.test",
+    "requestType": "permission",
+    "timing": "post",
+    "leaveDate": "2026-12-11",
+    "reason": "Left 30 minutes early for urgent dental appointment."
+  },
+  {
+    "schoolCode": "MAP",
+    "userEmail": "student1.map@school.test",
+    "requestType": "leave",
+    "timing": "pre",
+    "leaveDate": "2026-12-15",
+    "reason": "Regional sports tournament."
+  }
+]

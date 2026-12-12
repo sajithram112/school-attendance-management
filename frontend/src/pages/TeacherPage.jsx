@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import {
   createCorrectionRequest,
   decideTeacherStudentRequest,
+  getMyLeaveRequests,
   getMyRequests,
   getSessions,
   getSessionStudents,
   getTeacherAttendance,
   getTeacherStudentRequests,
   markStudentAttendance,
-  postClassSession
+  postClassSession,
+  submitLeaveRequest
 } from '../service/api';
 
 const STATUS_OPTIONS = ['present', 'absent', 'late', 'excused'];
@@ -47,6 +49,14 @@ function TeacherPage({ user, showToast }) {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
 
+  // Leave / Permission state
+  const [leaves, setLeaves] = useState([]);
+  const [leaveType, setLeaveType] = useState('leave');
+  const [leaveTiming, setLeaveTiming] = useState('pre');
+  const [leaveDate, setLeaveDate] = useState('');
+  const [leaveReason, setLeaveReason] = useState('');
+  const [submittingLeave, setSubmittingLeave] = useState(false);
+
   const loadSessionRoster = async (sessionId) => {
     if (!sessionId) {
       setSessionStudents([]);
@@ -69,18 +79,21 @@ function TeacherPage({ user, showToast }) {
     setPermissionError('');
 
     try {
-      const [attendanceData, requestList, sessionList, studentReqList] = await Promise.all([
-        getTeacherAttendance(classFilter),
-        getMyRequests(),
-        getSessions(),
-        getTeacherStudentRequests()
-      ]);
+      const [attendanceData, requestList, sessionList, studentReqList, leaveList] =
+        await Promise.all([
+          getTeacherAttendance(classFilter),
+          getMyRequests(),
+          getSessions(),
+          getTeacherStudentRequests(),
+          getMyLeaveRequests()
+        ]);
 
       setClasses(attendanceData.classes);
       setRecords(attendanceData.records);
       setMyRequests(requestList);
       setSessions(sessionList);
       setStudentRequests(studentReqList);
+      setLeaves(leaveList);
 
       if (sessionList.length > 0) {
         const currentStillExists = sessionList.some((s) => s.id === selectedSessionId);
@@ -230,6 +243,29 @@ function TeacherPage({ user, showToast }) {
     }
   };
 
+  const handleSubmitLeave = async (e) => {
+    e.preventDefault();
+    if (leaveReason.trim().length < 3) {
+      showToast('Please enter a clear reason (at least 3 characters).', 'error');
+      return;
+    }
+
+    setSubmittingLeave(true);
+    try {
+      const res = await submitLeaveRequest(leaveType, leaveTiming, leaveDate, leaveReason.trim());
+      showToast(res.message, 'success');
+      setLeaveType('leave');
+      setLeaveTiming('pre');
+      setLeaveDate('');
+      setLeaveReason('');
+      await loadData(selectedClassId);
+    } catch (err) {
+      showToast(err.response?.data?.error || 'Could not submit leave request.', 'error');
+    } finally {
+      setSubmittingLeave(false);
+    }
+  };
+
   const activeSession = sessions.find((s) => s.id === selectedSessionId);
 
   return (
@@ -261,6 +297,15 @@ function TeacherPage({ user, showToast }) {
             onClick={() => setActiveTab('corrections')}
           >
             Correction Requests
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'leaves'}
+            className={`tab-btn ${activeTab === 'leaves' ? 'active' : ''}`}
+            onClick={() => setActiveTab('leaves')}
+          >
+            Leave / Permission
           </button>
         </div>
       </div>
@@ -574,7 +619,7 @@ function TeacherPage({ user, showToast }) {
           )}
         </section>
         </>
-      ) : (
+      ) : activeTab === 'corrections' ? (
         <>
           <div className="teacher-grid">
             <section className="card">
@@ -798,6 +843,111 @@ function TeacherPage({ user, showToast }) {
             )}
           </section>
         </>
+      ) : (
+        <div className="teacher-grid">
+          <section className="card">
+            <div className="card-header">
+              <h2>Submit Leave / Permission</h2>
+              <p className="muted-text">
+                Submit a pre or post leave/permission request for principal approval.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmitLeave} className="stack-form">
+              <div className="time-row">
+                <div className="field">
+                  <label htmlFor="tch-leave-type">Type</label>
+                  <select
+                    id="tch-leave-type"
+                    value={leaveType}
+                    onChange={(e) => setLeaveType(e.target.value)}
+                  >
+                    <option value="leave">Leave</option>
+                    <option value="permission">Permission</option>
+                  </select>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="tch-leave-timing">Timing</label>
+                  <select
+                    id="tch-leave-timing"
+                    value={leaveTiming}
+                    onChange={(e) => setLeaveTiming(e.target.value)}
+                  >
+                    <option value="pre">Pre (Advance)</option>
+                    <option value="post">Post (After)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="field">
+                <label htmlFor="tch-leave-date">Date</label>
+                <input
+                  id="tch-leave-date"
+                  type="date"
+                  value={leaveDate}
+                  onChange={(e) => setLeaveDate(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="tch-leave-reason">Reason</label>
+                <textarea
+                  id="tch-leave-reason"
+                  rows={3}
+                  value={leaveReason}
+                  onChange={(e) => setLeaveReason(e.target.value)}
+                  placeholder="Enter reason for leave or permission..."
+                  required
+                />
+              </div>
+
+              <button type="submit" className="btn btn-primary" disabled={submittingLeave}>
+                {submittingLeave ? 'Submitting...' : 'Submit Request'}
+              </button>
+            </form>
+          </section>
+
+          <section className="card">
+            <div className="card-header">
+              <h2>My Leave & Permission Requests</h2>
+              <p className="muted-text">Principal approval status for your requests.</p>
+            </div>
+
+            {loading ? (
+              <p className="muted-text">Loading requests...</p>
+            ) : leaves.length === 0 ? (
+              <div className="empty-box">No leave or permission requests submitted yet.</div>
+            ) : (
+              <div className="request-history-list">
+                {leaves.map((lv) => (
+                  <article key={lv.id} className="history-card">
+                    <div className="history-top">
+                      <div>
+                        <strong>
+                          {lv.timing.toUpperCase()} {lv.request_type.toUpperCase()}
+                        </strong>{' '}
+                        <span className="muted-chip">{lv.leave_date}</span>
+                      </div>
+                      <span className={`status-pill status-${lv.status}`}>{lv.status}</span>
+                    </div>
+                    <p className="reason-text">{lv.reason}</p>
+                    <div className="audit-meta">
+                      <span>Submitted: {new Date(lv.requested_at).toLocaleString()}</span>
+                      {lv.decided_by_name && (
+                        <span>
+                          Decided by {lv.decided_by_name} on{' '}
+                          {new Date(lv.decided_at).toLocaleString()}
+                        </span>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
       )}
     </main>
   );

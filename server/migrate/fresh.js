@@ -7,6 +7,7 @@ function freshMigrate(db) {
     DROP TABLE IF EXISTS decision_records;
     DROP TABLE IF EXISTS correction_requests;
     DROP TABLE IF EXISTS student_requests;
+    DROP TABLE IF EXISTS leave_requests;
     DROP TABLE IF EXISTS session_attendance;
     DROP TABLE IF EXISTS class_sessions;
     DROP TABLE IF EXISTS attendance;

@@ -5,6 +5,7 @@ const createAttendanceRoutes = require('./routes/attendanceRoutes');
 const createRequestRoutes = require('./routes/requestRoutes');
 const createSessionRoutes = require('./routes/sessionRoutes');
 const createManageRoutes = require('./routes/manageRoutes');
+const createLeaveRoutes = require('./routes/leaveRoutes');
 
 function createApp(db) {
   const app = express();
@@ -21,6 +22,7 @@ function createApp(db) {
   app.use('/api/requests', createRequestRoutes(db));
   app.use('/api/sessions', createSessionRoutes(db));
   app.use('/api/manage', createManageRoutes(db));
+  app.use('/api/leaves', createLeaveRoutes(db));
 
   app.use((req, res) => {
     res.status(404).json({ error: 'API route not found.' });

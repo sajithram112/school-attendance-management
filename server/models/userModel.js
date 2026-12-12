@@ -113,6 +113,7 @@ function removeTeacher(db, { teacherId, schoolId }) {
       db.prepare(`DELETE FROM classes WHERE id IN (${placeholders})`).run(...classIds);
     }
 
+    db.prepare('DELETE FROM leave_requests WHERE user_id = ?').run(teacherId);
     db.prepare('DELETE FROM student_requests WHERE decided_by = ?').run(teacherId);
     db.prepare('DELETE FROM class_sessions WHERE teacher_id = ?').run(teacherId);
     db.prepare("DELETE FROM users WHERE id = ? AND school_id = ? AND role = 'teacher'").run(
@@ -167,6 +168,7 @@ function removeStudent(db, { studentId, schoolId }) {
     if (!student) return { outcome: 'not_found' };
     if (student.school_id !== schoolId) return { outcome: 'forbidden_school' };
 
+    db.prepare('DELETE FROM leave_requests WHERE user_id = ?').run(studentId);
     db.prepare('DELETE FROM student_requests WHERE student_id = ?').run(studentId);
     db.prepare('DELETE FROM session_attendance WHERE student_id = ?').run(studentId);
     db.prepare("DELETE FROM users WHERE id = ? AND school_id = ? AND role = 'student'").run(
@@ -180,6 +182,73 @@ function removeStudent(db, { studentId, schoolId }) {
   return runRemove();
 }
 
+function getSchoolActivityLogs(db, schoolId) {
+  const sessions = db
+    .prepare(
+      `SELECT
+         cs.id,
+         cs.title,
+         cs.start_time,
+         cs.end_time,
+         cs.created_at,
+         c.name AS class_name,
+         u.name AS teacher_name
+       FROM class_sessions cs
+       JOIN classes c ON c.id = cs.class_id
+       JOIN users u ON u.id = cs.teacher_id
+       WHERE cs.school_id = ?
+       ORDER BY cs.created_at DESC, cs.id DESC`
+    )
+    .all(schoolId);
+
+  const attendanceStmt = db.prepare(
+    `SELECT
+       sa.student_id,
+       stu.name AS student_name,
+       stu.roll_number,
+       sa.status AS attendance_status,
+       sa.arrival_status,
+       sa.joined_at,
+       sa.left_at,
+       sa.left_early_minutes,
+       sa.marked_status
+     FROM session_attendance sa
+     JOIN users stu ON stu.id = sa.student_id
+     WHERE sa.session_id = ? AND sa.school_id = ?
+     ORDER BY stu.roll_number ASC, stu.name ASC`
+  );
+
+  const sessionLogs = sessions.map((s) => ({
+    ...s,
+    students: attendanceStmt.all(s.id, schoolId)
+  }));
+
+  const decisions = db
+    .prepare(
+      `SELECT
+         dr.id,
+         dr.decision,
+         dr.original_status,
+         dr.proposed_status,
+         dr.final_attendance_status,
+         dr.decided_at,
+         a.student_name,
+         a.roll_number,
+         a.attendance_date,
+         c.name AS class_name,
+         dec.name AS decided_by_name
+       FROM decision_records dr
+       JOIN attendance a ON a.id = dr.attendance_id
+       JOIN classes c ON c.id = a.class_id
+       JOIN users dec ON dec.id = dr.decided_by
+       WHERE dr.school_id = ?
+       ORDER BY dr.decided_at DESC, dr.id DESC`
+    )
+    .all(schoolId);
+
+  return { sessionLogs, decisions };
+}
+
 module.exports = {
   findUserByEmail,
   listSchoolClasses,
@@ -188,5 +257,6 @@ module.exports = {
   removeTeacher,
   listSchoolStudents,
   createStudent,
-  removeStudent
+  removeStudent,
+  getSchoolActivityLogs
 };

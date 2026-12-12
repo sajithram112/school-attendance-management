@@ -5,6 +5,7 @@ function clearAllData(db) {
     db.prepare('DELETE FROM decision_records').run();
     db.prepare('DELETE FROM correction_requests').run();
     db.prepare('DELETE FROM student_requests').run();
+    db.prepare('DELETE FROM leave_requests').run();
     db.prepare('DELETE FROM session_attendance').run();
     db.prepare('DELETE FROM class_sessions').run();
     db.prepare('DELETE FROM attendance').run();

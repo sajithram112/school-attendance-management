@@ -695,3 +695,107 @@ test('principal manages teachers and students with custom credentials and school
     ctx.close();
   }
 });
+
+test('students and teachers submit pre/post leave and permission requests, principal approves and views school logs', async () => {
+  const ctx = createTestServer();
+  try {
+    const oakTeacher1 = await loginAs(ctx.baseUrl, 'teacher1.oak@school.test');
+    const oakStudent5A = await loginAs(ctx.baseUrl, 'student1.oak@school.test');
+    const oakPrincipal = await loginAs(ctx.baseUrl, 'principal.oak@school.test');
+    const mapPrincipal = await loginAs(ctx.baseUrl, 'principal.map@school.test');
+
+    // Student submits pre leave
+    const stuLeaveRes = await fetch(`${ctx.baseUrl}/api/leaves`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${oakStudent5A.token}`
+      },
+      body: JSON.stringify({
+        requestType: 'leave',
+        timing: 'pre',
+        leaveDate: '2026-12-20',
+        reason: 'Medical checkup scheduled'
+      })
+    });
+    assert.equal(stuLeaveRes.status, 201);
+    const { leave: stuLeave } = await stuLeaveRes.json();
+
+    // Teacher submits post permission
+    const tchPermRes = await fetch(`${ctx.baseUrl}/api/leaves`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${oakTeacher1.token}`
+      },
+      body: JSON.stringify({
+        requestType: 'permission',
+        timing: 'post',
+        leaveDate: '2026-12-11',
+        reason: 'Left 20 minutes early for urgent family matter'
+      })
+    });
+    assert.equal(tchPermRes.status, 201);
+
+    // Non-principals cannot approve leaves or view principal logs
+    const teacherDecide = await fetch(`${ctx.baseUrl}/api/leaves/${stuLeave.id}/decide`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${oakTeacher1.token}`
+      },
+      body: JSON.stringify({ decision: 'approved' })
+    });
+    assert.equal(teacherDecide.status, 403);
+
+    const teacherLogs = await fetch(`${ctx.baseUrl}/api/manage/logs`, {
+      headers: { Authorization: `Bearer ${oakTeacher1.token}` }
+    });
+    assert.equal(teacherLogs.status, 403);
+
+    // Maplewood principal cannot decide Oakridge leave
+    const crossLeaveDecide = await fetch(`${ctx.baseUrl}/api/leaves/${stuLeave.id}/decide`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${mapPrincipal.token}`
+      },
+      body: JSON.stringify({ decision: 'approved' })
+    });
+    assert.equal(crossLeaveDecide.status, 403);
+
+    // Oakridge principal approves student leave, repeat gets 409
+    const approveLeave = await fetch(`${ctx.baseUrl}/api/leaves/${stuLeave.id}/decide`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${oakPrincipal.token}`
+      },
+      body: JSON.stringify({ decision: 'approved' })
+    });
+    assert.equal(approveLeave.status, 200);
+    const approvedData = await approveLeave.json();
+    assert.equal(approvedData.leave.status, 'approved');
+
+    const repeatLeave = await fetch(`${ctx.baseUrl}/api/leaves/${stuLeave.id}/decide`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${oakPrincipal.token}`
+      },
+      body: JSON.stringify({ decision: 'rejected' })
+    });
+    assert.equal(repeatLeave.status, 409);
+
+    // Principal views school class & attendance logs
+    const logsRes = await fetch(`${ctx.baseUrl}/api/manage/logs`, {
+      headers: { Authorization: `Bearer ${oakPrincipal.token}` }
+    });
+    assert.equal(logsRes.status, 200);
+    const logsData = await logsRes.json();
+    assert.ok(logsData.sessionLogs.length >= 1);
+    assert.ok(Array.isArray(logsData.decisions));
+  } finally {
+    ctx.close();
+  }
+});

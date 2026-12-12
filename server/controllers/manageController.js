@@ -8,7 +8,8 @@ const {
   removeTeacher,
   listSchoolStudents,
   createStudent,
-  removeStudent
+  removeStudent,
+  getSchoolActivityLogs
 } = require('../models/userModel');
 
 function requirePrincipal(req, res) {
@@ -191,11 +192,20 @@ function deleteStudent(db) {
   };
 }
 
+function getActivityLogs(db) {
+  return (req, res) => {
+    if (!requirePrincipal(req, res)) return;
+    const logs = getSchoolActivityLogs(db, req.user.school_id);
+    return res.json(logs);
+  };
+}
+
 module.exports = {
   getTeachers,
   addTeacher,
   deleteTeacher,
   getStudents,
   addStudent,
-  deleteStudent
+  deleteStudent,
+  getActivityLogs
 };

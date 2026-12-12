@@ -157,4 +157,36 @@ export const removeSchoolStudent = async (studentId) => {
   return res.data;
 };
 
+export const getSchoolActivityLogs = async () => {
+  const res = await api.get('/manage/logs');
+  return res.data;
+};
+
+export const submitLeaveRequest = async (requestType, timing, leaveDate, reason) => {
+  const res = await api.post('/leaves', {
+    requestType,
+    timing,
+    leaveDate,
+    reason
+  });
+  return res.data;
+};
+
+export const getMyLeaveRequests = async () => {
+  const res = await api.get('/leaves/my');
+  return res.data.leaves;
+};
+
+export const getSchoolLeaveRequests = async (status = 'all') => {
+  const res = await api.get('/leaves', {
+    params: { status }
+  });
+  return res.data.leaves;
+};
+
+export const decideLeaveRequest = async (leaveId, decision) => {
+  const res = await api.post(`/leaves/${leaveId}/decide`, { decision });
+  return res.data;
+};
+
 export default api;

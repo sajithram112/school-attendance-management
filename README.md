@@ -34,8 +34,8 @@ npm start
 - Runs on `http://localhost:4000` (or `process.env.PORT` in production).
 - Run automated tests: `npm test`.
 
-### Seeding with us
-- Structured JSON seed files live in `server/seedData/` (`schools.json`, `users.json`, `classes.json`, `attendance.json`, `requests.json`, `sessions.json`).
+### Seeding Data
+- Structured JSON seed files live in `server/seedData/` (`schools.json`, `users.json`, `classes.json`, `attendance.json`, `requests.json`, `sessions.json`, `leaves.json`).
 - Migration scripts live in `server/migrate/`:
   - `npm run migrate` - reads the JSON files and inserts records into `server/school_erp.db` if empty.
   - `npm run migrate:fresh` - drops all tables, recreates the schema from `schema.sql`, and seeds minimal starting data.
@@ -50,16 +50,15 @@ npm start
 ## Project Overview
 
 ### Principals
-- Review attendance correction requests submitted by teachers in their own school and approve or reject them (approval updates the submitted attendance; rejection leaves it unchanged and keeps one audit decision record).
-- Add and remove teachers (and assign classes) in their school with custom email and password credentials to share manually.
-- Create and remove students in their school with specific email, password, roll number, and class assignment.
+- Review and approve/reject pre or post leave and permission requests from teachers and students in their school.
+- View school-wide class posting logs, student attending/timing logs, and correction decision logs.
+- Add and remove teachers (and assign classes) and create and remove students with custom email and password credentials to share manually.
 
 ### Teachers
 - Post class sessions for their assigned classes with subject, start time, and end time.
 - Monitor all students in a posted class (`Not Attended`, `Attended`, `Early`, `On Time`, `Late`, and minutes left early if a student exits mid-class) and mark or update each student's attendance status.
-- Review and approve/reject correction requests sent by students, or submit attendance correction requests to the school principal.
+- Review and approve/reject correction requests sent by students, submit attendance correction requests to the school principal, and submit pre/post leave or permission requests.
 
 ### Students
-- View classes posted for their own school and standard.
-- Click **Attend** to enter a class (showing the teacher teaching screen) and **Get Out** to leave.
-- View their attendance status and send a correction request with a reason to their teacher when marked attendance needs review.
+- View classes posted for their own school and standard, click **Attend** to enter a class (teacher teaching view), and **Get Out** to leave.
+- View their attendance status, send a correction request with a reason to their teacher, and submit pre/post leave or permission requests to the principal.

@@ -6,7 +6,8 @@ const {
   deleteTeacher,
   getStudents,
   addStudent,
-  deleteStudent
+  deleteStudent,
+  getActivityLogs
 } = require('../controllers/manageController');
 
 function createManageRoutes(db) {
@@ -21,6 +22,8 @@ function createManageRoutes(db) {
   router.get('/students', getStudents(db));
   router.post('/students', addStudent(db));
   router.delete('/students/:id', deleteStudent(db));
+
+  router.get('/logs', getActivityLogs(db));
 
   return router;
 }

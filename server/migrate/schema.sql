@@ -79,6 +79,21 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_one_pending_student_req
   ON student_requests(session_id, student_id)
   WHERE status = 'pending';
 
+CREATE TABLE IF NOT EXISTS leave_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  school_id INTEGER NOT NULL REFERENCES schools(id),
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  user_role TEXT NOT NULL CHECK (user_role IN ('teacher', 'student')),
+  request_type TEXT NOT NULL CHECK (request_type IN ('leave', 'permission')),
+  timing TEXT NOT NULL CHECK (timing IN ('pre', 'post')),
+  leave_date TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  requested_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  decided_by INTEGER REFERENCES users(id),
+  decided_at TEXT
+);
+
 CREATE TABLE IF NOT EXISTS correction_requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   school_id INTEGER NOT NULL REFERENCES schools(id),

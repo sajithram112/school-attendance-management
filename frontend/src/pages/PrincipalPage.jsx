@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import {
   createSchoolStudent,
   createSchoolTeacher,
-  decideCorrectionRequest,
-  getSchoolQueue,
+  decideLeaveRequest,
+  getSchoolActivityLogs,
+  getSchoolLeaveRequests,
   getSchoolStudents,
   getSchoolTeachers,
   removeSchoolStudent,
@@ -11,16 +12,7 @@ import {
 } from '../service/api';
 
 function PrincipalPage({ user, showToast }) {
-  const [activeTab, setActiveTab] = useState('queue');
-
-  // Queue state
-  const [requests, setRequests] = useState([]);
-  const [statusFilter, setStatusFilter] = useState('pending');
-  const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState(null);
-  const [error, setError] = useState('');
-  const [permissionError, setPermissionError] = useState('');
-  const [outcomeBanner, setOutcomeBanner] = useState(null);
+  const [activeTab, setActiveTab] = useState('leaves');
 
   // Teacher & Student management state
   const [teachers, setTeachers] = useState([]);
@@ -43,24 +35,16 @@ function PrincipalPage({ user, showToast }) {
 
   const [sharedCredential, setSharedCredential] = useState(null);
 
-  const loadQueue = async (filter = statusFilter) => {
-    setLoading(true);
-    setError('');
-    setPermissionError('');
+  // Leave & Permission state
+  const [leaves, setLeaves] = useState([]);
+  const [leaveFilter, setLeaveFilter] = useState('pending');
+  const [loadingLeaves, setLoadingLeaves] = useState(false);
+  const [busyLeaveId, setBusyLeaveId] = useState(null);
 
-    try {
-      const list = await getSchoolQueue(filter);
-      setRequests(list);
-    } catch (err) {
-      if (err.response?.status === 403) {
-        setPermissionError(err.response?.data?.error || 'Permission denied.');
-      } else {
-        setError(err.response?.data?.error || 'Failed to load school correction queue.');
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Class & Activity Logs state
+  const [sessionLogs, setSessionLogs] = useState([]);
+  const [decisionLogs, setDecisionLogs] = useState([]);
+  const [loadingLogs, setLoadingLogs] = useState(false);
 
   const loadPeople = async () => {
     setLoadingPeople(true);
@@ -79,50 +63,36 @@ function PrincipalPage({ user, showToast }) {
     }
   };
 
-  useEffect(() => {
-    loadQueue('pending');
-    loadPeople();
-  }, []);
-
-  const handleFilterChange = (nextFilter) => {
-    setStatusFilter(nextFilter);
-    loadQueue(nextFilter);
-  };
-
-  const handleDecision = async (requestItem, decision) => {
-    setBusyId(requestItem.id);
-    setError('');
-    setPermissionError('');
-    setOutcomeBanner(null);
-
+  const loadLeaves = async (filter = leaveFilter) => {
+    setLoadingLeaves(true);
     try {
-      const res = await decideCorrectionRequest(requestItem.id, decision);
-      setOutcomeBanner({
-        type: decision === 'approved' ? 'approved' : 'rejected',
-        message: res.message,
-        request: res.request
-      });
-      showToast(res.message, decision === 'approved' ? 'success' : 'error');
-      await loadQueue(statusFilter);
+      const list = await getSchoolLeaveRequests(filter);
+      setLeaves(list);
     } catch (err) {
-      const msg =
-        err.response?.data?.error ||
-        (err.response?.status === 409
-          ? 'This request was already decided. The queue has been refreshed.'
-          : 'Failed to record decision.');
-      if (err.response?.status === 403) {
-        setPermissionError(msg);
-      } else if (err.response?.status === 409) {
-        setError(msg);
-        await loadQueue(statusFilter);
-      } else {
-        setError(msg);
-      }
-      showToast(msg, 'error');
+      showToast(err.response?.data?.error || 'Failed to load leave requests.', 'error');
     } finally {
-      setBusyId(null);
+      setLoadingLeaves(false);
     }
   };
+
+  const loadLogs = async () => {
+    setLoadingLogs(true);
+    try {
+      const data = await getSchoolActivityLogs();
+      setSessionLogs(data.sessionLogs || []);
+      setDecisionLogs(data.decisions || []);
+    } catch (err) {
+      showToast(err.response?.data?.error || 'Failed to load school activity logs.', 'error');
+    } finally {
+      setLoadingLogs(false);
+    }
+  };
+
+  useEffect(() => {
+    loadPeople();
+    loadLeaves('pending');
+    loadLogs();
+  }, []);
 
   const handleCreateTeacher = async (e) => {
     e.preventDefault();
@@ -158,7 +128,6 @@ function PrincipalPage({ user, showToast }) {
       const res = await removeSchoolTeacher(teacher.id);
       showToast(res.message, 'warning');
       await loadPeople();
-      await loadQueue(statusFilter);
     } catch (err) {
       showToast(err.response?.data?.error || 'Could not remove teacher.', 'error');
     }
@@ -205,6 +174,22 @@ function PrincipalPage({ user, showToast }) {
     }
   };
 
+  const handleDecideLeave = async (leaveItem, decision) => {
+    setBusyLeaveId(leaveItem.id);
+    try {
+      const res = await decideLeaveRequest(leaveItem.id, decision);
+      showToast(res.message, decision === 'approved' ? 'success' : 'error');
+      await loadLeaves(leaveFilter);
+    } catch (err) {
+      showToast(err.response?.data?.error || 'Could not update leave request.', 'error');
+      if (err.response?.status === 409) {
+        await loadLeaves(leaveFilter);
+      }
+    } finally {
+      setBusyLeaveId(null);
+    }
+  };
+
   const handleCopyCredentials = async () => {
     if (!sharedCredential) return;
     const text = `${sharedCredential.role} Login (${user.schoolName})\nName: ${sharedCredential.name}\nEmail: ${sharedCredential.email}\nPassword: ${sharedCredential.password}`;
@@ -230,11 +215,23 @@ function PrincipalPage({ user, showToast }) {
           <button
             type="button"
             role="tab"
-            aria-selected={activeTab === 'queue'}
-            className={`tab-btn ${activeTab === 'queue' ? 'active' : ''}`}
-            onClick={() => setActiveTab('queue')}
+            aria-selected={activeTab === 'leaves'}
+            className={`tab-btn ${activeTab === 'leaves' ? 'active' : ''}`}
+            onClick={() => setActiveTab('leaves')}
           >
-            Approval Queue
+            Leave & Permission
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'logs'}
+            className={`tab-btn ${activeTab === 'logs' ? 'active' : ''}`}
+            onClick={() => {
+              setActiveTab('logs');
+              loadLogs();
+            }}
+          >
+            Class Logs
           </button>
           <button
             type="button"
@@ -257,13 +254,7 @@ function PrincipalPage({ user, showToast }) {
         </div>
       </div>
 
-      {permissionError && (
-        <div className="alert alert-denied" role="alert">
-          <strong>Permission Denied:</strong> {permissionError}
-        </div>
-      )}
-
-      {sharedCredential && activeTab !== 'queue' && (
+      {sharedCredential && (
         <div className="alert alert-success" role="status">
           <div>
             <strong>{sharedCredential.role} Account Created (Share Manually)</strong>
@@ -291,7 +282,7 @@ function PrincipalPage({ user, showToast }) {
         </div>
       )}
 
-      {activeTab === 'queue' && (
+      {activeTab === 'leaves' && (
         <>
           <div className="filter-tabs" role="tablist">
             {['pending', 'approved', 'rejected', 'all'].map((tab) => (
@@ -299,117 +290,62 @@ function PrincipalPage({ user, showToast }) {
                 key={tab}
                 type="button"
                 role="tab"
-                aria-selected={statusFilter === tab}
-                className={`tab-btn ${statusFilter === tab ? 'active' : ''}`}
-                onClick={() => handleFilterChange(tab)}
+                aria-selected={leaveFilter === tab}
+                className={`tab-btn ${leaveFilter === tab ? 'active' : ''}`}
+                onClick={() => {
+                  setLeaveFilter(tab);
+                  loadLeaves(tab);
+                }}
               >
                 {tab.charAt(0).toUpperCase() + tab.slice(1)}
               </button>
             ))}
           </div>
 
-          {error && (
-            <div className="alert alert-error" role="alert">
-              <span>{error}</span>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => loadQueue(statusFilter)}
-              >
-                Refresh
-              </button>
-            </div>
-          )}
-
-          {outcomeBanner && (
-            <div
-              className={`alert ${
-                outcomeBanner.type === 'approved' ? 'alert-success' : 'alert-rejected-outcome'
-              }`}
-              role="status"
-            >
-              <div>
-                <strong>
-                  {outcomeBanner.type === 'approved'
-                    ? 'Approved'
-                    : 'Rejected'}
-                </strong>
-                <div>{outcomeBanner.message}</div>
-              </div>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setOutcomeBanner(null)}
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
-
-          {loading ? (
+          {loadingLeaves ? (
             <section className="card">
-              <p className="muted-text">Loading requests for {user.schoolName}...</p>
+              <p className="muted-text">Loading leave and permission requests...</p>
             </section>
-          ) : requests.length === 0 ? (
+          ) : leaves.length === 0 ? (
             <section className="card">
               <div className="empty-box">
-                No {statusFilter === 'all' ? '' : `${statusFilter} `}correction requests found for{' '}
-                <strong>{user.schoolName}</strong>.
+                No {leaveFilter === 'all' ? '' : `${leaveFilter} `}leave or permission requests
+                for {user.schoolName}.
               </div>
             </section>
           ) : (
             <div className="queue-list">
-              {requests.map((item) => {
-                const isPending = item.status === 'pending';
-                const isBusy = busyId === item.id;
+              {leaves.map((lv) => {
+                const isPending = lv.status === 'pending';
+                const isBusy = busyLeaveId === lv.id;
 
                 return (
-                  <article key={item.id} className="card queue-card">
+                  <article key={lv.id} className="card queue-card">
                     <div className="queue-card-header">
                       <div>
                         <div className="record-title">
-                          <h2>{item.student_name}</h2>
-                          <span className="muted-chip">{item.roll_number}</span>
+                          <h2>{lv.user_name}</h2>
+                          <span className={`role-badge role-${lv.user_role}`}>
+                            {lv.user_role}
+                          </span>
+                          {lv.class_name && <span className="muted-chip">{lv.class_name}</span>}
+                          {lv.roll_number && <span className="muted-chip">{lv.roll_number}</span>}
                         </div>
                         <p className="muted-text">
-                          {item.class_name} &middot; Attendance Date: {item.attendance_date}
+                          <strong>
+                            {lv.timing.toUpperCase()} {lv.request_type.toUpperCase()}
+                          </strong>{' '}
+                          &middot; Date: {lv.leave_date}
                         </p>
                       </div>
-                      <span className={`status-pill status-${item.status}`}>{item.status}</span>
-                    </div>
-
-                    <div className="comparison-box">
-                      <div className="comparison-col">
-                        <span className="comparison-label">
-                          {isPending ? 'Current status' : 'Original status'}
-                        </span>
-                        <span className={`status-pill status-${item.original_status}`}>
-                          {item.original_status}
-                        </span>
-                      </div>
-                      <span className="comparison-arrow">&rarr;</span>
-                      <div className="comparison-col">
-                        <span className="comparison-label">Proposed status</span>
-                        <span className={`status-pill status-${item.proposed_status}`}>
-                          {item.proposed_status}
-                        </span>
-                      </div>
-                      {!isPending && (
-                        <div className="comparison-col final-col">
-                          <span className="comparison-label">Final attendance</span>
-                          <span className={`status-pill status-${item.current_attendance_status}`}>
-                            {item.current_attendance_status}
-                          </span>
-                        </div>
-                      )}
+                      <span className={`status-pill status-${lv.status}`}>{lv.status}</span>
                     </div>
 
                     <div className="reason-box">
-                      <span className="comparison-label">Teacher reason</span>
-                      <p className="reason-text">{item.reason}</p>
+                      <span className="comparison-label">Reason</span>
+                      <p className="reason-text">{lv.reason}</p>
                       <div className="audit-meta">
-                        <span>Requested by {item.requested_by_name}</span>
-                        <span>Submitted: {new Date(item.requested_at).toLocaleString()}</span>
+                        <span>Submitted: {new Date(lv.requested_at).toLocaleString()}</span>
                       </div>
                     </div>
 
@@ -420,40 +356,29 @@ function PrincipalPage({ user, showToast }) {
                             type="button"
                             className="btn btn-approve"
                             disabled={isBusy}
-                            onClick={() => handleDecision(item, 'approved')}
+                            onClick={() => handleDecideLeave(lv, 'approved')}
                           >
-                            {isBusy ? 'Saving...' : 'Approve correction'}
+                            {isBusy ? 'Saving...' : 'Approve'}
                           </button>
-                          <span className="decision-hint">
-                            Updates attendance to <strong>{item.proposed_status}</strong>
-                          </span>
                         </div>
-
                         <div className="decision-divider" />
-
                         <div className="decision-zone">
                           <button
                             type="button"
                             className="btn btn-reject"
                             disabled={isBusy}
-                            onClick={() => handleDecision(item, 'rejected')}
+                            onClick={() => handleDecideLeave(lv, 'rejected')}
                           >
-                            {isBusy ? 'Saving...' : 'Reject request'}
+                            {isBusy ? 'Saving...' : 'Reject'}
                           </button>
-                          <span className="decision-hint">
-                            Leaves attendance as <strong>{item.original_status}</strong>
-                          </span>
                         </div>
                       </div>
                     ) : (
                       <div className="decision-recorded">
                         <span>
-                          Decided by <strong>{item.decided_by_name || 'Principal'}</strong> on{' '}
-                          {new Date(item.decided_at).toLocaleString()}
+                          Decided by <strong>{lv.decided_by_name || 'Principal'}</strong> on{' '}
+                          {new Date(lv.decided_at).toLocaleString()}
                         </span>
-                        {item.decision_record_id && (
-                          <span className="muted-chip">Audit Record #{item.decision_record_id}</span>
-                        )}
                       </div>
                     )}
                   </article>
@@ -462,6 +387,138 @@ function PrincipalPage({ user, showToast }) {
             </div>
           )}
         </>
+      )}
+
+      {activeTab === 'logs' && (
+        <div className="teacher-grid">
+          <section className="card">
+            <div className="card-header-row">
+              <div>
+                <h2>Class Posting & Student Attendance Log</h2>
+                <p className="muted-text">
+                  Posted classes and student attendance timings across {user.schoolName}.
+                </p>
+              </div>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={loadLogs}>
+                Refresh
+              </button>
+            </div>
+
+            {loadingLogs ? (
+              <p className="muted-text">Loading class logs...</p>
+            ) : sessionLogs.length === 0 ? (
+              <div className="empty-box">No classes posted yet.</div>
+            ) : (
+              <div className="queue-list">
+                {sessionLogs.map((s) => (
+                  <article key={s.id} className="history-card">
+                    <div className="history-top">
+                      <div>
+                        <strong>{s.title}</strong>{' '}
+                        <span className="muted-chip">{s.class_name}</span>
+                        <div className="muted-text">
+                          Teacher: {s.teacher_name} &middot;{' '}
+                          {new Date(s.start_time).toLocaleString()} &ndash;{' '}
+                          {new Date(s.end_time).toLocaleTimeString()}
+                        </div>
+                      </div>
+                      <span className="muted-chip">{s.students.length} students</span>
+                    </div>
+
+                    {s.students.length === 0 ? (
+                      <div className="muted-text">No students in this class.</div>
+                    ) : (
+                      <div className="record-list">
+                        {s.students.map((stu) => (
+                          <div key={stu.student_id} className="record-row">
+                            <div className="record-main">
+                              <div className="record-title">
+                                <strong>{stu.student_name}</strong>
+                                <span className="muted-chip">{stu.roll_number}</span>
+                              </div>
+                              <div className="record-sub">
+                                {stu.joined_at && (
+                                  <span>In: {new Date(stu.joined_at).toLocaleTimeString()}</span>
+                                )}
+                                {stu.left_at && (
+                                  <span>Out: {new Date(stu.left_at).toLocaleTimeString()}</span>
+                                )}
+                                {stu.left_early_minutes > 0 && (
+                                  <span className="early-exit-note">
+                                    Left {stu.left_early_minutes} min early
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="record-actions">
+                              <span className={`status-pill status-${stu.attendance_status}`}>
+                                {stu.attendance_status === 'attended' ? 'Attended' : 'Not Attended'}
+                              </span>
+                              {stu.arrival_status && (
+                                <span className={`status-pill status-${stu.arrival_status}`}>
+                                  {stu.arrival_status.replace('_', ' ')}
+                                </span>
+                              )}
+                              {stu.marked_status && (
+                                <span className={`status-pill status-${stu.marked_status}`}>
+                                  Marked: {stu.marked_status}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="card">
+            <div className="card-header">
+              <h2>Attendance Correction Decision Log</h2>
+              <p className="muted-text">Final audit records for {user.schoolName}.</p>
+            </div>
+
+            {loadingLogs ? (
+              <p className="muted-text">Loading audit records...</p>
+            ) : decisionLogs.length === 0 ? (
+              <div className="empty-box">No correction decisions recorded yet.</div>
+            ) : (
+              <div className="request-history-list">
+                {decisionLogs.map((d) => (
+                  <article key={d.id} className="history-card">
+                    <div className="history-top">
+                      <div>
+                        <strong>{d.student_name}</strong>{' '}
+                        <span className="muted-chip">{d.roll_number}</span>
+                        <div className="muted-text">
+                          {d.class_name} &middot; {d.attendance_date}
+                        </div>
+                      </div>
+                      <span className={`status-pill status-${d.decision}`}>{d.decision}</span>
+                    </div>
+                    <div className="comparison-inline">
+                      <span>{d.original_status}</span>
+                      <span>&rarr;</span>
+                      <span>{d.proposed_status}</span>
+                      <span>| Final:</span>
+                      <span className={`status-pill status-${d.final_attendance_status}`}>
+                        {d.final_attendance_status}
+                      </span>
+                    </div>
+                    <div className="audit-meta">
+                      <span>Decided by {d.decided_by_name}</span>
+                      <span>{new Date(d.decided_at).toLocaleString()}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
       )}
 
       {activeTab === 'teachers' && (

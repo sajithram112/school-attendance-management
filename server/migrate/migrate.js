@@ -19,6 +19,7 @@ function migrateData(db) {
   const attendanceList = readJson('attendance.json');
   const requests = readJson('requests.json');
   const sessions = readJson('sessions.json');
+  const leaves = readJson('leaves.json');
 
   const runMigration = db.transaction(() => {
     const schoolIdsByCode = {};
@@ -199,6 +200,27 @@ function migrateData(db) {
           );
         }
       }
+    }
+
+    // Leave and permission requests
+    const insertLeave = db.prepare(
+      `INSERT INTO leave_requests
+       (school_id, user_id, user_role, request_type, timing, leave_date, reason, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`
+    );
+    for (const lv of leaves) {
+      const schoolId = schoolIdsByCode[lv.schoolCode];
+      const userId = userIdsByEmail[lv.userEmail];
+      const matchedUser = users.find((u) => u.email === lv.userEmail);
+      insertLeave.run(
+        schoolId,
+        userId,
+        matchedUser.role,
+        lv.requestType,
+        lv.timing,
+        lv.leaveDate,
+        lv.reason
+      );
     }
   });
 
